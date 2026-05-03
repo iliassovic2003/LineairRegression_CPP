@@ -14,21 +14,20 @@ TRAIN_EXE    = train
 PREDICT_EXE  = predict
 PLOT_EXE     = plot
 
-TRAIN_SRCS   = trainModel.cpp linearRegression.cpp
-PREDICT_SRCS = predictPrice.cpp linearRegression.cpp
-PLOT_SRCS    = plotUtils.cpp linearRegression.cpp
+SRC_DIR      = srcs
+INC_DIR      = include
+
+TRAIN_SRCS   = $(SRC_DIR)/trainModel.cpp $(SRC_DIR)/linearRegression.cpp
+PREDICT_SRCS = $(SRC_DIR)/predictPrice.cpp $(SRC_DIR)/linearRegression.cpp
+PLOT_SRCS    = $(SRC_DIR)/plotUtils.cpp $(SRC_DIR)/linearRegression.cpp
 
 TRAIN_OBJS   = $(TRAIN_SRCS:.cpp=.o)
 PREDICT_OBJS = $(PREDICT_SRCS:.cpp=.o)
 PLOT_OBJS    = $(PLOT_SRCS:.cpp=.o)
 
 CXX       = clang++
+INCLUDES  = -I$(INC_DIR)
 CXXFLAGS  = -Wall -Wextra -Werror -std=c++17
-
-BOOST_DIR     = $(HOME)/boost_local
-BOOST_INCLUDE = -I$(BOOST_DIR)/include
-BOOST_LIBDIR  = -L$(BOOST_DIR)/lib
-BOOST_LIBS    = -lboost_iostreams -lboost_system -lboost_filesystem
 
 all: $(TRAIN_EXE) $(PREDICT_EXE) $(PLOT_EXE)
 	@echo "\n$(CYAN)Usage:$(RESET)"
@@ -37,13 +36,21 @@ all: $(TRAIN_EXE) $(PREDICT_EXE) $(PLOT_EXE)
 	@echo "  ./$(PLOT_EXE)     - Build visualization tool"
 
 $(TRAIN_EXE): $(TRAIN_OBJS)
-	@$(CXX) $(CXXFLAGS) -o $(TRAIN_EXE) $(TRAIN_OBJS)
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -o $(TRAIN_EXE) $(TRAIN_OBJS)
 
 $(PREDICT_EXE): $(PREDICT_OBJS)
-	@$(CXX) $(CXXFLAGS) -o $(PREDICT_EXE) $(PREDICT_OBJS)
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -o $(PREDICT_EXE) $(PREDICT_OBJS)
+
+BOOST_DIR     = /home/izahr/goinfre/boost_local
+BOOST_INCLUDE = -I$(BOOST_DIR)/include
+BOOST_LIBDIR  = -L$(BOOST_DIR)/lib
+BOOST_LIBS    = -lboost_iostreams -lboost_system -lboost_filesystem
 
 $(PLOT_EXE): check-gnuplot $(PLOT_OBJS)
-	@$(CXX) $(CXXFLAGS) $(BOOST_INCLUDE) -o $(PLOT_EXE) $(PLOT_OBJS) $(BOOST_LIBDIR) $(BOOST_LIBS) -Wl,-rpath,$(BOOST_DIR)/lib
+	$(CXX) $(CXXFLAGS) $(INCLUDES) $(BOOST_INCLUDE) -o $(PLOT_EXE) $(PLOT_OBJS) $(BOOST_LIBDIR) $(BOOST_LIBS) -Wl,-rpath,$(BOOST_DIR)/lib
+
+%.o: %.cpp
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
 
 check-gnuplot:
 	@if ! command -v gnuplot >/dev/null 2>&1; then \

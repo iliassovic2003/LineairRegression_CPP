@@ -70,7 +70,6 @@ void linearData::plotRegression(void)
         gp << "set label 1 sprintf('y = %.4f + %.4f*x', " 
            << theta0 << ", " << theta1 << ") at graph 0.05, 0.95\n";
         
-        gp << "'-' with lines ls 2 title 'Regression Line'\n";
         gp << "plot '-' with lines ls 2 title 'Regression Line'\n";
 
         gp.send1d(boost::make_tuple(line_x, line_y));

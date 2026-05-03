@@ -1,5 +1,3 @@
-// vim:foldmethod=marker
-
 /*
 Copyright (c) 2020 Daniel Stahlke (dan@stahlke.org)
 
